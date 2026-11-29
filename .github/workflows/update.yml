@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -20,6 +21,7 @@ jobs:
       - name: Update nixos-unstable packages
         run: bash scripts/update-packages.sh nixpkgs
       - name: Open update pull request
+        id: create_pr
         uses: peter-evans/create-pull-request@v8.1.3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -29,6 +31,17 @@ jobs:
             Updates the nixos-unstable flake input and builds package derivations that changed.
           branch: automation/nixpkgs-updates
           add-paths: flake.lock
+      - name: Dispatch CI for update pull request
+        if: steps.create_pr.outputs.pull-request-number != '' && steps.create_pr.outputs.pull-request-operation != 'closed'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref automation/nixpkgs-updates
+      - name: Queue update pull request auto-merge
+        if: steps.create_pr.outputs.pull-request-number != '' && steps.create_pr.outputs.pull-request-operation != 'closed'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.create_pr.outputs.pull-request-number }}
+        run: gh pr merge "$PR_NUMBER" --auto --squash
 
   jupyterlab:
     runs-on: ubuntu-latest
@@ -40,6 +53,7 @@ jobs:
       - name: Update JupyterLab Desktop
         run: bash scripts/update-packages.sh jupyterlab
       - name: Open update pull request
+        id: create_pr
         uses: peter-evans/create-pull-request@v8.1.3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -49,6 +63,17 @@ jobs:
             Checks the latest stable release from the official JupyterLab Desktop GitHub repository and builds it before opening this pull request.
           branch: automation/jupyterlab-updates
           add-paths: packages/jupyterlab-desktop.nix
+      - name: Dispatch CI for update pull request
+        if: steps.create_pr.outputs.pull-request-number != '' && steps.create_pr.outputs.pull-request-operation != 'closed'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref automation/jupyterlab-updates
+      - name: Queue update pull request auto-merge
+        if: steps.create_pr.outputs.pull-request-number != '' && steps.create_pr.outputs.pull-request-operation != 'closed'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.create_pr.outputs.pull-request-number }}
+        run: gh pr merge "$PR_NUMBER" --auto --squash
 
   podman:
     runs-on: ubuntu-latest
@@ -60,6 +85,7 @@ jobs:
       - name: Update Podman Desktop
         run: bash scripts/update-packages.sh podman
       - name: Open update pull request
+        id: create_pr
         uses: peter-evans/create-pull-request@v8.1.3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -69,6 +95,17 @@ jobs:
             Checks the latest stable release from the official Podman Desktop GitHub repository and builds it before opening this pull request.
           branch: automation/podman-updates
           add-paths: packages/podman-desktop.nix
+      - name: Dispatch CI for update pull request
+        if: steps.create_pr.outputs.pull-request-number != '' && steps.create_pr.outputs.pull-request-operation != 'closed'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref automation/podman-updates
+      - name: Queue update pull request auto-merge
+        if: steps.create_pr.outputs.pull-request-number != '' && steps.create_pr.outputs.pull-request-operation != 'closed'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.create_pr.outputs.pull-request-number }}
+        run: gh pr merge "$PR_NUMBER" --auto --squash
 
   zcode:
     runs-on: ubuntu-latest
@@ -80,6 +117,7 @@ jobs:
       - name: Update ZCode
         run: bash scripts/update-packages.sh zcode
       - name: Open update pull request
+        id: create_pr
         uses: peter-evans/create-pull-request@v8.1.3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -89,3 +127,14 @@ jobs:
             Checks the latest stable release from the official Z.AI GitHub repository and builds the official Linux package before opening this pull request.
           branch: automation/zcode-updates
           add-paths: packages/zcode.nix
+      - name: Dispatch CI for update pull request
+        if: steps.create_pr.outputs.pull-request-number != '' && steps.create_pr.outputs.pull-request-operation != 'closed'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref automation/zcode-updates
+      - name: Queue update pull request auto-merge
+        if: steps.create_pr.outputs.pull-request-number != '' && steps.create_pr.outputs.pull-request-operation != 'closed'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.create_pr.outputs.pull-request-number }}
+        run: gh pr merge "$PR_NUMBER" --auto --squash
