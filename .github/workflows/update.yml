@@ -1,0 +1,91 @@
+name: Update upstream packages
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  nixpkgs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - name: Update nixos-unstable packages
+        run: bash scripts/update-packages.sh nixpkgs
+      - name: Open update pull request
+        uses: peter-evans/create-pull-request@v8.1.3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: update nixos-unstable packages"
+          title: "chore: update nixos-unstable packages"
+          body: |
+            Updates the nixos-unstable flake input and builds package derivations that changed.
+          branch: automation/nixpkgs-updates
+          add-paths: flake.lock
+
+  jupyterlab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - name: Update JupyterLab Desktop
+        run: bash scripts/update-packages.sh jupyterlab
+      - name: Open update pull request
+        uses: peter-evans/create-pull-request@v8.1.3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: update JupyterLab Desktop"
+          title: "chore: update JupyterLab Desktop"
+          body: |
+            Checks the latest stable release from the official JupyterLab Desktop GitHub repository and builds it before opening this pull request.
+          branch: automation/jupyterlab-updates
+          add-paths: packages/jupyterlab-desktop.nix
+
+  podman:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - name: Update Podman Desktop
+        run: bash scripts/update-packages.sh podman
+      - name: Open update pull request
+        uses: peter-evans/create-pull-request@v8.1.3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: update Podman Desktop"
+          title: "chore: update Podman Desktop"
+          body: |
+            Checks the latest stable release from the official Podman Desktop GitHub repository and builds it before opening this pull request.
+          branch: automation/podman-updates
+          add-paths: packages/podman-desktop.nix
+
+  zcode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - name: Update ZCode
+        run: bash scripts/update-packages.sh zcode
+      - name: Open update pull request
+        uses: peter-evans/create-pull-request@v8.1.3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: update ZCode"
+          title: "chore: update ZCode"
+          body: |
+            Checks the latest stable release from the official Z.AI GitHub repository and builds the official Linux package before opening this pull request.
+          branch: automation/zcode-updates
+          add-paths: packages/zcode.nix
