@@ -8,7 +8,7 @@
 
   src = fetchzip {
     url = "https://github.com/podman-desktop/podman-desktop/releases/download/v${version}/podman-desktop-${version}-x64.tar.gz";
-    hash = "sha256-mAWHHEpeQSSxvAp6fkEcKBQhR1Gp3HBU2Qit2e1AWqg=";
+    hash = "sha256-jJeIkeM9D5WsQDVCpj0sCRIlk+PdOdcv9pt0i57+w54=";
   };
 
   desktopItem = makeDesktopItem {
