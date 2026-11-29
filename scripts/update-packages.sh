@@ -89,12 +89,12 @@ update_zcode() {
 }
 
 case "${1:-}" in
-  nixpkgs) update_nixpkgs ;;
-  jupyterlab) update_jupyterlab ;;
-  podman) update_podman ;;
-  zcode) update_zcode ;;
-  *)
-    echo "Usage: $0 {nixpkgs|jupyterlab|podman|zcode}" >&2
-    exit 2
-    ;;
+nixpkgs) update_nixpkgs ;;
+jupyterlab) update_jupyterlab ;;
+podman) update_podman ;;
+zcode) update_zcode ;;
+*)
+  echo "Usage: $0 {nixpkgs|jupyterlab|podman|zcode}" >&2
+  exit 2
+  ;;
 esac
